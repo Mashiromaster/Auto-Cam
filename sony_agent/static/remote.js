@@ -24,7 +24,12 @@ function stopCamera() {
 async function startCamera() {
   if (stream) return
   stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: { ideal: $('#facing').value }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    video: {
+      facingMode: { ideal: $('#facing').value },
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30 },
+    },
     audio: false,
   })
   stream.getVideoTracks()[0]?.addEventListener('ended', () => socket?.close())
@@ -55,7 +60,7 @@ function startFrames() {
         framePending = false
       }
     }, 'image/jpeg', 0.72)
-  }, 250)
+  }, 1000 / 15)
 }
 
 form.addEventListener('submit', async event => {

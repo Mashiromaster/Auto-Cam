@@ -124,7 +124,12 @@ function releaseLocalCamera(client) {
 async function startLocalCamera(client) {
   if (client.stream) return
   client.stream = await navigator.mediaDevices.getUserMedia({
-    video: { deviceId: { exact: client.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    video: {
+      deviceId: { exact: client.deviceId },
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30 },
+    },
     audio: false,
   })
   client.stream.getVideoTracks()[0]?.addEventListener('ended', () => client.socket?.close())
@@ -151,7 +156,7 @@ async function startLocalCamera(client) {
           if (blob && client.active && client.socket?.readyState === WebSocket.OPEN) client.socket.send(await blob.arrayBuffer())
         } finally { client.framePending = false }
       }, 'image/jpeg', 0.72)
-    }, 250)
+    }, 1000 / 15)
   } catch (error) {
     releaseLocalCamera(client)
     throw error

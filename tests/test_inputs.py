@@ -23,7 +23,7 @@ def test_browser_input_ticket_is_one_time_and_frames_are_latest_only():
     first = jpeg_bytes('#6482a0')
     inputs.publish(source_id, first)
     old = inputs.latest()
-    time.sleep(.11)
+    time.sleep(.06)
     second = jpeg_bytes('#a06482')
     inputs.publish(source_id, second)
     new = inputs.next_frame(source_id, old['sequence'], .1)

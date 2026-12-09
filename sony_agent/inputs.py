@@ -8,6 +8,8 @@ from uuid import uuid4
 
 from PIL import Image
 
+MIN_FRAME_INTERVAL = 0.05
+
 
 class InputSourceError(ValueError):
     pass
@@ -175,8 +177,8 @@ class BrowserInputs:
             if self.selected_id != source_id:
                 return None
             now = time.time()
-            if now - source['last_published_at'] < .1:
-                raise InputSourceError('摄像头画面发送过快，请将帧率限制在每秒 10 帧以内。')
+            if now - source['last_published_at'] < MIN_FRAME_INTERVAL:
+                raise InputSourceError('摄像头画面发送过快，请将帧率限制在每秒 20 帧以内。')
             self.sequence += 1
             source.update(frame=data, captured_at=now, sequence=self.sequence, last_published_at=now)
             self.lock.notify_all()
