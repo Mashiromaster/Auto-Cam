@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>手机摄像头 · Sony Cam Agent</title>
+  <link rel="stylesheet" href="/static/remote.css">
+  <script src="/static/remote.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">SONY CAM AGENT · REMOTE INPUT</p>
+    <h1>手机摄像头</h1>
+    <p class="intro">将手机画面安全地传入本机摄影工作台。只有工作台选中此设备时才会传送画面。</p>
+    <div class="preview"><video id="phone-preview" autoplay muted playsinline></video><span id="preview-empty">等待连接</span></div>
+    <form id="connect-form">
+      <label for="pair-code">一次性配对码</label>
+      <input id="pair-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      <label for="facing">使用镜头</label>
+      <select id="facing"><option value="environment">后置摄像头</option><option value="user">前置摄像头</option></select>
+      <button id="connect-phone" type="submit">连接并共享画面</button>
+    </form>
+    <p id="remote-status" role="status">请从电脑工作台获取配对码。</p>
+    <p class="privacy">不采集麦克风或音频。停止共享或关闭此页面后会断开连接。</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+- id: sony-cam-agent
+  disabled: true
+- id: system-prompt
+  config:
+    personaPrefix: '你是摄影构图与机位建议助手。只分析图片并返回规定的 JSON，不执行相机操作。'
+- insert:
+    - id: sony-shot-guide
+      name: ./guide-plugin.mjs

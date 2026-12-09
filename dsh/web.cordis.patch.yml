@@ -1,0 +1,3 @@
+- insert:
+    - id: sony-cam-agent
+      name: ./sony-plugin.mjs

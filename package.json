@@ -1,0 +1,21 @@
+{
+  "name": "sony-cam-agent",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=24.9.0" },
+  "scripts": {
+    "start": "uv run sony-agent",
+    "test:plugin": "node --test tests/*.test.mjs",
+    "smoke:dsh": "node scripts/dsh-smoke.mjs",
+    "dsh:web": "node scripts/run-dsh-web.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-sdk-client": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-deepseek-account-platform": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-llm-deepseek-account": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-authorization": "0.2.2-rc.1",
+    "yaml": "^2.8.1"
+  }
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Sony Cam Agent · 摄影工作台</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/guidance.css">
+  <script src="/static/app.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="alpha">α</span><span>Sony Cam <em>Agent</em><small>你的个人摄影工作台</small></span></a>
+    <div class="top-actions"><span id="device-status" class="status"><i></i>等待连接</span><button id="connect" class="button secondary">连接相机</button><button id="open-settings" class="icon-button" title="助手设置" aria-label="助手设置">⚙</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="sidebar">
+      <p class="eyebrow">工作空间</p>
+      <nav aria-label="工作空间"><button class="nav-item active" data-view="shoot"><span>◉</span>拍摄工作台</button><button class="nav-item" data-view="library"><span>▦</span>照片库 <b id="photo-count">0</b></button><button class="nav-item" data-view="styles"><span>◐</span>风格与参考</button></nav>
+      <section class="equipment"><p class="eyebrow">当前设备</p><h3 id="camera-model">Sony 相机</h3><p id="camera-detail">通过 USB 连接到电脑</p><dl><dt>控制链路</dt><dd id="backend">gphoto2</dd><dt>运动设备</dt><dd>未连接</dd></dl></section>
+      <div class="sidebar-note"><span class="note-mark">⌑</span><strong>让画面接近你的想法</strong><p>添加你喜欢的照片，告诉助手你喜欢其中的构图、光线或色彩。</p><button class="text-button" data-view="styles">建立个人风格 ↗</button></div>
+      <div class="local-mark"><i></i> 本机工作台 · 原片始终保留</div>
+    </aside>
+
+    <main>
+      <div id="notice" class="notice hidden" role="status"></div>
+      <section id="view-shoot" class="view active">
+        <div class="section-heading"><div><p class="eyebrow">CAMERA / LIVE VIEW</p><h1>在按下快门之前。</h1></div><div class="heading-actions"><button id="grid" class="icon-button" title="切换构图网格" aria-label="切换构图网格">▦</button><button id="live-toggle" class="button secondary">开启预览</button></div></div>
+        <div class="input-controls"><label for="input-source">画面来源</label><select id="input-source" aria-label="选择画面输入设备"><option value="">等待输入设备</option></select><button id="add-computer-camera" class="button secondary">添加电脑摄像头</button><button id="pair-phone" class="button secondary">连接手机</button></div>
+        <p id="input-note" class="input-note">Sony 相机支持机身控制；电脑和手机摄像头用于实时预览与快照归档。</p>
+        <section id="shot-guide" class="guide-panel" aria-label="示例图拍摄建议">
+          <div class="guide-heading"><strong>对照示例拍摄</strong><label class="guide-switch"><input id="guide-enabled" type="checkbox" role="switch">开启拍摄建议</label></div>
+          <div class="guide-reference-row"><div class="guide-example"><img id="guide-example-image" class="hidden" alt="当前选中的示例图片"><span id="guide-example-empty">＋</span></div><div class="guide-reference-fields"><select id="guide-reference-select" aria-label="选择示例图片"><option value="">选择已有参考图…</option></select><input id="guide-intent" type="text" maxlength="600" aria-label="希望借鉴示例图的哪些部分" placeholder="想借鉴什么？例如低机位、主体偏左、干净留白" disabled></div><div><button id="guide-upload-label" type="button" class="button secondary">添加示例图</button><input id="guide-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden></div></div>
+          <div class="guide-controls"><div class="guide-switches"><label class="guide-switch"><input id="guide-auto" type="checkbox" role="switch" disabled>自动分析</label><select id="guide-interval" aria-label="每轮分析结束后的更新间隔" disabled><option value="10">间隔 10 秒</option><option value="20" selected>间隔 20 秒</option><option value="30">间隔 30 秒</option><option value="60">间隔 60 秒</option><option value="120">间隔 120 秒</option></select><label class="guide-switch"><input id="guide-arrows" type="checkbox" role="switch" checked disabled>方向箭头</label><label class="guide-switch"><input id="guide-framing" type="checkbox" role="switch" checked disabled>构图框</label></div><div class="guide-run-controls"><button id="guide-stop" type="button" class="text-button hidden">停止分析</button><button id="guide-analyze" type="button" class="button primary" disabled>分析当前画面</button></div></div>
+          <p id="guide-status" class="guide-status" role="status">添加示例图，再开启拍摄建议。</p><p class="guide-disclosure">分析会将示例图与当前一帧发送给所选模型；仅给出建议，不自动移动相机或修改参数。</p>
+        </section>
+        <div class="viewfinder" id="viewfinder">
+          <img id="preview" alt="相机实时预览" class="hidden">
+          <div id="preview-empty" class="preview-empty"><div class="focus-frame"><span>α</span></div><h2>你的下一张照片，从这里开始</h2><p>选择 Sony、电脑或手机摄像头，开启预览观察光线与构图。</p><span class="connection-guide">电脑和手机摄像头仅保存画面快照</span></div>
+          <div id="grid-lines" class="grid-lines hidden" aria-hidden="true"></div>
+          <div id="guide-overlay" class="guide-overlay hidden" aria-hidden="true"><svg id="guide-svg" preserveAspectRatio="none"><defs><marker id="guide-arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#efc982"/></marker></defs><g id="guide-drawing"></g></svg><span id="guide-arrow-caption" class="guide-arrow-caption hidden"></span></div>
+          <div class="finder-top"><span id="preview-label">LIVE VIEW</span><span id="demo-label" class="hidden">演示画面 · 非真机</span><span id="preview-time">—</span></div>
+          <div class="finder-bottom"><div id="finder-exif">等待相机参数</div><canvas id="histogram" width="160" height="42" aria-label="画面亮度直方图"></canvas></div>
+        </div>
+        <section id="guide-result" class="guide-result hidden" aria-label="当前拍摄建议"><div class="guide-result-heading"><span class="guide-result-label">拍摄建议</span><span id="guide-age"></span></div><h2 id="guide-summary"></h2><div id="guide-actions" class="guide-actions"></div><div id="guide-tips" class="guide-tips"></div><details class="guide-comparison"><summary>查看两张图片的对照分析</summary><dl><dt>当前画面</dt><dd id="guide-live-observation"></dd><dt>示例图片</dt><dd id="guide-reference-observation"></dd></dl></details><p id="guide-overlay-note" class="guide-overlay-note"></p></section>
+        <div class="exposure-panel"><div class="setting"><label for="set-shutter">快门</label><select id="set-shutter" data-setting="shutter" disabled><option>—</option></select></div><div class="setting"><label for="set-aperture">光圈</label><select id="set-aperture" data-setting="aperture" disabled><option>—</option></select></div><div class="setting"><label for="set-iso">感光度 ISO</label><select id="set-iso" data-setting="iso" disabled><option>—</option></select></div><div class="setting"><label for="set-white_balance">白平衡</label><select id="set-white_balance" data-setting="white_balance" disabled><option>—</option></select></div><button id="open-camera-options" class="icon-button" title="画质与文件回传" aria-label="画质与文件回传">⋯</button><button id="refresh-settings" class="icon-button" title="重新读取参数" aria-label="重新读取参数">↻</button></div>
+        <div class="capture-bar"><div><button id="focus" class="button secondary" disabled>自动对焦</button><button id="open-timelapse" class="text-button" disabled>间隔拍摄 ↗</button></div><button id="capture" class="shutter" aria-label="拍摄一张照片" disabled><span></span></button><div class="capture-caption"><strong>拍摄照片</strong><span id="capture-caption">保留存储卡原片并下载到本机</span></div></div>
+        <div id="jobs" class="jobs"></div>
+        <div class="filmstrip-heading"><h2>这次拍摄</h2><button class="text-button" data-view="library">查看全部 ↗</button></div><div id="filmstrip" class="filmstrip"><p class="muted">拍摄的照片将在这里出现。</p></div>
+      </section>
+
+      <section id="view-library" class="view">
+        <div class="section-heading"><div><p class="eyebrow">CONTACT SHEET</p><h1>留下值得留下的。</h1></div><label class="filter"><input id="only-selected" type="checkbox">只看已选</label></div>
+        <div id="photo-grid" class="photo-grid"></div><div id="library-empty" class="empty-state"><span>▧</span><h2>照片库还是空的</h2><p>从工作台拍下第一张照片，原片和调色版本会一同归档。</p></div>
+      </section>
+
+      <section id="view-styles" class="view">
+        <div class="section-heading"><div><p class="eyebrow">YOUR VISUAL LANGUAGE</p><h1>让助手认识你的审美。</h1></div></div>
+        <p class="lead">把喜欢的照片放在一起。选择参考图，再说说你想保留的感觉。</p>
+        <label class="upload-zone" for="reference-upload"><span>＋</span><strong>添加风格参考图</strong><small>JPEG / PNG / WebP · 每张最大 20 MB</small><input id="reference-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <div id="reference-grid" class="photo-grid references"></div>
+        <div class="preferences"><label for="preference-notes">你喜欢怎样的照片？</label><textarea id="preference-notes" rows="4" placeholder="例如：喜欢自然肤色、低反差和干净背景；人物留一些环境，不要过度锐化。"></textarea><div><span id="reference-selection" class="muted">尚未选择参考图</span><button id="save-preferences" class="button primary">保存个人偏好</button></div></div>
+        <div class="filmstrip-heading"><h2>调色起点</h2><span class="muted">先选照片，再应用风格</span></div><div id="preset-list" class="preset-list"></div>
+        <p class="footnote">参考图保存在本机。附给助手或调用看图工具时，相关图片会发送至当前模型。色彩匹配会创建新版本，无法替代现场光线、镜头和机位。</p>
+      </section>
+    </main>
+
+    <aside class="assistant-panel">
+      <div class="assistant-heading"><div class="assistant-symbol">✳</div><div><h2>摄影助手</h2><span id="model-label">DeepSeek Harness</span></div><span id="agent-indicator" class="tiny-indicator"></span></div>
+      <div id="messages" class="messages" aria-live="polite"><div class="assistant-welcome"><p class="eyebrow">一起完成这张照片</p><h3>你想拍出<br>怎样的感觉？</h3><p>我可以观察画面、调整参数、拍摄回看，再参考你的偏好调色。</p><div class="suggestions"><button>检查相机连接和当前参数</button><button>先看看当前画面，给我构图建议</button><button>按我的风格参考拍一张照片并回看</button></div></div></div>
+      <div id="agent-activity" class="agent-activity hidden" role="status"></div>
+      <form id="chat-form" class="composer"><textarea id="chat-input" rows="3" placeholder="告诉助手你的拍摄想法…" aria-label="拍摄想法"></textarea><div class="composer-controls"><label title="预览与选中的参考图将交给当前模型"><input id="include-preview" type="checkbox">附当前画面</label><button type="button" id="chat-stop" class="text-button hidden">停止</button><button type="submit" id="chat-send" class="send-button" aria-label="发送">↑</button></div></form>
+      <p class="assistant-footer">由官方 DSH 驱动 · 每轮最多 3 次曝光</p>
+    </aside>
+  </div>
+
+  <dialog id="photo-dialog"><button class="dialog-close icon-button" data-close="photo-dialog" aria-label="关闭照片">×</button><div class="photo-detail"><div class="detail-image"><img id="detail-image" alt="照片回看"><button id="compare-original" class="button secondary hidden">查看原片</button></div><div class="detail-info"><p class="eyebrow">PHOTO REVIEW</p><h2 id="detail-title">照片回看</h2><p id="detail-exif" class="mono"></p><div id="detail-metrics"></div><div id="detail-warnings" class="muted"></div><div class="rating-row"><span>你的评分</span><div id="rating-stars"></div></div><button id="select-photo" class="button secondary">选中这张</button><label for="grade-preset">应用调色风格</label><select id="grade-preset"></select><label for="grade-strength">风格强度 <span id="strength-value">70%</span></label><input id="grade-strength" type="range" min="0" max="100" value="70"><label for="grade-reference">参考图色彩</label><select id="grade-reference"><option value="">不进行参考图色彩匹配</option></select><button id="grade-photo" class="button primary">创建调色版本</button><a id="download-photo" class="text-button" download>下载原文件 ↗</a><p class="footnote">技术统计用于曝光诊断，个人喜好以你的选择为准。</p></div></div></dialog>
+  <dialog id="settings-dialog" class="small-dialog"><button class="dialog-close icon-button" data-close="settings-dialog" aria-label="关闭设置">×</button><p class="eyebrow">DEEPSEEK HARNESS</p><h2>摄影助手设置</h2><p class="muted">默认使用本机已有 DSH 凭据。图片输入需要支持视觉的模型。</p><label for="agent-provider">连接方式</label><select id="agent-provider"><option value="deepseek-account">现有 DSH 账号登录</option><option value="deepseek-official">独立 API Key</option></select><label for="agent-model">模型</label><select id="agent-model"><option value="deepseek-flash">deepseek-flash · 图文</option><option value="deepseek-v4-flash-vision-exp">v4-flash-vision-exp · 实验图文</option><option value="deepseek-v4-flash">v4-flash · 纯文本</option><option value="deepseek-v4-pro">v4-pro · 纯文本</option></select><label for="api-key">DeepSeek API Key（可选）</label><input id="api-key" type="password" autocomplete="off" placeholder="留空使用现有凭据"><p class="footnote">新密钥仅保存在本机 data 目录，界面不会再次显示密钥。</p><button id="save-agent-config" class="button primary">保存设置</button><p id="config-result" class="muted"></p></dialog>
+  <dialog id="timelapse-dialog" class="small-dialog"><button class="dialog-close icon-button" data-close="timelapse-dialog" aria-label="关闭间隔拍摄">×</button><p class="eyebrow">INTERVAL SHOOTING</p><h2>让时间成为画面。</h2><label for="job-count">拍摄张数</label><input id="job-count" type="number" min="2" max="120" value="10"><label for="job-interval">每张完成后的间隔（秒）</label><input id="job-interval" type="number" min="5" max="3600" value="10"><p class="footnote">需要保持相机、电脑和工作台运行。停止后会完成正在曝光或下载的照片。</p><button id="start-job" class="button primary">开始间隔拍摄</button></dialog>
+  <dialog id="camera-options-dialog" class="small-dialog"><button class="dialog-close icon-button" data-close="camera-options-dialog" aria-label="关闭画质设置">×</button><p class="eyebrow">IMAGE &amp; TRANSFER</p><h2>画质与文件回传</h2><label for="set-image_quality">机身文件格式</label><select id="set-image_quality" data-setting="image_quality" disabled><option>—</option></select><label for="set-image_size">JPEG 尺寸</label><select id="set-image_size" data-setting="image_size" disabled><option>—</option></select><label for="set-jpeg_quality">JPEG 质量</label><select id="set-jpeg_quality" data-setting="jpeg_quality" disabled><option>—</option></select><label for="set-transfer_size">电脑回传尺寸</label><select id="set-transfer_size" data-setting="transfer_size" disabled><option>—</option></select><label for="set-transfer_format">RAW + JPEG 的回传格式</label><select id="set-transfer_format" data-setting="transfer_format" disabled><option>—</option></select><label for="set-drive_mode">驱动模式</label><select id="set-drive_mode" data-setting="drive_mode" disabled><option>—</option></select><p class="footnote">修改后立即写入并读回确认。Original 保留机身设定的 JPEG 尺寸，2M 会降低回传分辨率。锁定的回传格式需在机身「PC 遥控」设置中调整。单张和间隔拍摄使用 Single Shot 模式。</p></dialog>
+  <dialog id="computer-camera-dialog" class="small-dialog"><button class="dialog-close icon-button" data-close="computer-camera-dialog" aria-label="关闭摄像头添加">×</button><p class="eyebrow">COMPUTER CAMERA</p><h2>添加电脑摄像头</h2><p class="muted">浏览器会请求摄像头权限。选择后可在实时输入间切换；停用时会释放摄像头。</p><label for="computer-camera-device">可用摄像头</label><select id="computer-camera-device"></select><button id="enable-computer-camera" class="button primary">使用此摄像头</button><p id="computer-camera-error" class="muted"></p></dialog>
+  <dialog id="phone-pair-dialog" class="small-dialog"><button class="dialog-close icon-button" data-close="phone-pair-dialog" aria-label="关闭手机连接">×</button><p class="eyebrow">PHONE CAMERA</p><h2>连接手机摄像头</h2><p>在同一 Wi‑Fi 下用手机打开此地址，在手机页面输入一次性配对码：</p><a id="phone-camera-url" class="phone-camera-url" target="_blank" rel="noreferrer"></a><div class="pair-code"><span>配对码</span><strong id="phone-pair-code">------</strong></div><p class="footnote">配对码 3 分钟内有效且只能使用一次。手机浏览器要求通过 HTTPS 访问；请先按 README 配置受信任的局域网证书。</p></dialog>
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>
