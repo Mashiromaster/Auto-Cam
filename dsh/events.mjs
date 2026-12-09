@@ -1,8 +1,10 @@
 /** Normalize durable SDK events, preserving actual runtime outcomes. */
 export function resultState(events) {
   const reason = events.filter(e => e.type === 'turn/end').at(-1)?.data?.reason
+  const error = reason?.kind === 'error' ? String(reason.error?.message || reason.error || '模型请求失败')
+    : reason?.kind === 'max-tokens' ? '模型输出达到 token 上限，请重试；若仍失败，请缩短建议内容。' : undefined
   return { ok: reason?.kind === 'completed', reason: reason?.kind || 'no_turn_end',
-    error: reason?.kind === 'error' ? String(reason.error?.message || reason.error || '模型请求失败') : undefined }
+    error }
 }
 
 export function toolResults(event) {

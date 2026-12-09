@@ -6,6 +6,8 @@ test('model errors, missing endings, and token limits never become successful tu
   for (const kind of ['error', 'blocked', 'max-tokens', 'aborted']) {
     assert.equal(resultState([{ type: 'turn/end', data: { reason: { kind } } }]).ok, false)
   }
+  assert.match(resultState([{ type: 'turn/end', data: { reason: { kind: 'max-tokens' } } }]).error,
+    /模型输出达到 token 上限/)
   assert.equal(resultState([]).ok, false)
   assert.equal(resultState([{ type: 'turn/end', data: { reason: { kind: 'completed' } } }]).ok, true)
 })

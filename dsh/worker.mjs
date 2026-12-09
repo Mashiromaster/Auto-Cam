@@ -17,7 +17,7 @@ const harness = new DeepSeekHarness({
   cwd: root, processCwd: root, model, dshHome: resolve(dataRoot, isGuide ? 'dsh-guide' : 'dsh'),
   provider: process.env.SONY_AGENT_PROVIDER || (process.env.DEEPSEEK_API_KEY ? 'deepseek-official' : 'deepseek-account'),
   reasoningEffort: 'low',
-  maxTokens: isGuide ? 2400 : 4096, initializeTimeoutMs: 30_000,
+  maxTokens: isGuide ? 8192 : 4096, initializeTimeoutMs: 30_000,
   env: { ...process.env, SONY_AGENT_PLUGIN: resolve(root, 'dsh/sony-plugin.mjs'),
     SONY_AGENT_CREDENTIALS: credentialsPath, DSH_TELEMETRY_DISABLED: '1' },
 })
