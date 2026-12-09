@@ -54,3 +54,9 @@ test('polling cannot overwrite an optimistic off switch while the server is canc
   await ShotGuide.prototype.poll.call(guide)
   assert.equal(calls, 0)
 })
+
+test('a successful guidance refresh clears a stale request error', () => {
+  const guide = { error: 'Load failed', render() {} }
+  ShotGuide.prototype.consume.call(guide, { config: {}, analysis: {}, retry_after_s: 0 })
+  assert.equal(guide.error, '')
+})

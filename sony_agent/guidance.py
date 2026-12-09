@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 MOVEMENTS = Literal['translate_left', 'translate_right', 'raise', 'lower', 'move_closer', 'move_back',
                     'pan_left', 'pan_right', 'tilt_up', 'tilt_down', 'roll_cw', 'roll_ccw', 'hold']
 VISION_MODELS = ('deepseek-flash', 'deepseek-v4-flash-vision-exp')
+MIN_ANALYSIS_INTERVAL_S = 1
 
 
 class GuideBusy(ValueError):
@@ -37,7 +38,7 @@ class GuideSettings(StrictModel):
     framing: bool = True
     reference_id: str | None = Field(default=None, max_length=64)
     intent: str = Field(default='', max_length=600)
-    interval_s: int = Field(default=20, ge=10, le=120)
+    interval_s: int = Field(default=1, ge=MIN_ANALYSIS_INTERVAL_S, le=120)
 
 
 class Box(StrictModel):
@@ -111,7 +112,8 @@ class GuidanceService:
         return {'config': self.config.model_dump(), 'analysis': self.analysis,
                 'busy': self.busy, 'model': self.owner.model,
                 'vision_supported': self.owner.model in VISION_MODELS,
-                'retry_after_s': max(0, round(10 - (time.monotonic() - self.last_started), 1))}
+                'retry_after_s': max(0, round(MIN_ANALYSIS_INTERVAL_S -
+                                              (time.monotonic() - self.last_started), 1))}
 
     def _reference(self, reference_id):
         if not reference_id:
@@ -164,8 +166,8 @@ class GuidanceService:
             self._reference(self.config.reference_id)
             if self.owner.model not in VISION_MODELS:
                 raise ValueError('请在助手设置中选择支持图片输入的视觉模型。')
-            if time.monotonic() - self.last_started < 10:
-                raise GuideRateLimited('两次分析至少间隔 10 秒，请稍后重试。')
+            if time.monotonic() - self.last_started < MIN_ANALYSIS_INTERVAL_S:
+                raise GuideRateLimited(f'两次分析至少间隔 {MIN_ANALYSIS_INTERVAL_S} 秒，请稍后重试。')
             if (self.bridge.model, self.bridge.provider, self.bridge.api_key) != (
                     self.owner.model, self.owner.provider, self.owner.api_key):
                 await self.bridge.close()

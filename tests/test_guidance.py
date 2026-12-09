@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from sony_agent.guidance import GuidanceService, GuideBusy, GuideRateLimited, parse_advice
+from sony_agent.guidance import GuidanceService, GuideBusy, GuideRateLimited, GuideSettings, parse_advice
 from sony_agent.library import Library
 
 ADVICE = {
@@ -32,6 +32,10 @@ def test_advice_accepts_fenced_json_but_rejects_invalid_directions_and_boxes():
             parse_advice(json.dumps({**ADVICE, **patch}))
     with pytest.raises(ValueError):
         parse_advice('not JSON')
+
+
+def test_guidance_allows_one_second_analysis_interval():
+    assert GuideSettings(interval_s=1).interval_s == 1
 
 
 class ModelBoundary:

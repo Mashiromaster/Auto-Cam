@@ -46,7 +46,7 @@ export class ShotGuide {
   constructor({ api, post, context, referencesChanged }) {
     this.api = api; this.post = post; this.context = context; this.referencesChanged = referencesChanged
     this.$ = id => document.getElementById(id)
-    this.data = { config: { enabled: false, auto: false, arrows: true, framing: true, reference_id: null, intent: '', interval_s: 20 }, analysis: {}, busy: false }
+    this.data = { config: { enabled: false, auto: false, arrows: true, framing: true, reference_id: null, intent: '', interval_s: 1 }, analysis: {}, busy: false }
     this.references = []; this.revision = 0; this.pending = Promise.resolve(); this.polling = false
     this.lastPoll = 0; this.lastFrame = 0; this.activeAction = 0; this.resultKey = ''; this.overlayKey = ''; this.error = ''; this.changing = 0
     for (const key of ['enabled', 'auto', 'arrows', 'framing']) this.$(`guide-${key}`).onchange = event => this.change({ [key]: event.target.checked })
@@ -72,6 +72,7 @@ export class ShotGuide {
   }
 
   consume(data) {
+    this.error = ''
     this.data = data; this.retryUntil = Date.now() + (data.retry_after_s || 0) * 1000
     this.render()
   }
@@ -181,7 +182,7 @@ export class ShotGuide {
     status.textContent = message || (!config.enabled ? '开启后可对照示例，获取机位与构图建议。' :
       !config.reference_id ? '添加一张示例图，或从参考图库选择。' : !vision ? '请在助手设置中选择支持图片的图文模型。' :
         busy ? '正在比较示例图和当前画面，实时预览继续运行…' : config.auto && !this.visibleLive() ? '自动分析已暂停，回到拍摄页并开启预览后继续。' :
-          config.auto ? `自动分析已开启 · 每轮结束后 ${config.interval_s} 秒更新` : '示例已就绪，点击「分析当前画面」。')
+          config.auto ? `自动分析已开启 · 结果完成后 ${config.interval_s} 秒获取新画面` : '示例已就绪，点击「分析当前画面」。')
   }
 
   render() {
