@@ -43,7 +43,7 @@ export class MultipartJPEG {
 export class LivePreview {
   constructor(image, onFrame, onError) {
     this.image = image; this.onFrame = onFrame; this.onError = onError
-    this.controller = null; this.url = null
+    this.controller = null; this.url = null; this.imageFallback = false
   }
 
   start() {
@@ -57,6 +57,49 @@ export class LivePreview {
   stop() { this.controller?.abort(); this.controller = null }
 
   async run(controller) {
+    try { await this.runFetch(controller) }
+    catch (error) {
+      if (controller.signal.aborted || !(error instanceof TypeError)) throw error
+      await this.runImageFallback(controller)
+    }
+  }
+
+  async runImageFallback(controller) {
+    const { signal } = controller
+    this.imageFallback = true
+    await new Promise((resolve, reject) => {
+      let loaded = false, refreshTimer = null
+      const cleanup = () => {
+        clearInterval(refreshTimer)
+        signal.removeEventListener('abort', onAbort)
+        this.image.removeEventListener('load', onLoad)
+        this.image.removeEventListener('error', onError)
+      }
+      const onAbort = () => {
+        cleanup()
+        this.imageFallback = false
+        this.image.removeAttribute('src')
+        resolve()
+      }
+      const onLoad = () => {
+        if (loaded || signal.aborted) return
+        loaded = true
+        this.onFrame({ fps: 0, sequence: 0 })
+        refreshTimer = setInterval(() => this.onFrame({ fps: 0, sequence: 0 }), 1000)
+      }
+      const onError = () => {
+        cleanup()
+        this.imageFallback = false
+        reject(new Error('实时预览无法加载，请检查摄像头连接后重试。'))
+      }
+      signal.addEventListener('abort', onAbort, { once: true })
+      this.image.addEventListener('load', onLoad)
+      this.image.addEventListener('error', onError, { once: true })
+      this.image.src = `/api/preview/stream?transport=image&ts=${Date.now()}`
+    })
+  }
+
+  async runFetch(controller) {
     const { signal } = controller
     const response = await fetch('/api/preview/stream', { signal, cache: 'no-store' })
     if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || '预览连接失败') }

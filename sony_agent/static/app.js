@@ -184,6 +184,7 @@ async function enableComputerCamera() {
   localInputs.set(source_id, client)
   const socket = cameraSocket(ticket)
   client.socket = socket
+  $('#computer-camera-error').textContent = '正在连接摄像头…'
   socket.onopen = () => socket.send(JSON.stringify({ type: 'hello', kind: 'computer', name: client.name, ticket }))
   socket.onmessage = async event => {
     const message = JSON.parse(event.data)
@@ -192,20 +193,38 @@ async function enableComputerCamera() {
         await post('/inputs/select', { source_id: client.sourceId })
         $('#computer-camera-dialog').close()
         await refreshStatus()
-      } catch (error) { toast(error.message) }
+      } catch (error) {
+        $('#computer-camera-error').textContent = error.message
+        toast(error.message)
+        client.socket.close()
+      }
     } else if (message.type === 'active') {
       client.active = message.active
       if (client.active) {
         try { await startLocalCamera(client) }
-        catch (error) { toast(`无法开启摄像头：${error.message}`); client.socket.close() }
+        catch (error) {
+          $('#computer-camera-error').textContent = `无法开启摄像头：${error.message}`
+          toast(error.message)
+          client.socket.close()
+        }
       } else releaseLocalCamera(client)
-    } else if (message.type === 'error') toast(message.message)
+    } else if (message.type === 'error') {
+      $('#computer-camera-error').textContent = message.message
+      toast(message.message)
+    }
   }
-  socket.onerror = () => toast('电脑摄像头连接失败，请检查页面权限后重试。')
+  socket.onerror = () => {
+    const message = '实时连接失败：请确认工作台后端支持 WebSocket，然后重试。'
+    $('#computer-camera-error').textContent = message
+    toast(message)
+  }
   socket.onclose = () => {
     releaseLocalCamera(client)
     client.video?.remove()
     localInputs.delete(source_id)
+    if ($('#computer-camera-dialog').open && $('#computer-camera-error').textContent === '正在连接摄像头…') {
+      $('#computer-camera-error').textContent = '摄像头连接已断开，请重试。'
+    }
     refreshStatus()
   }
 }
